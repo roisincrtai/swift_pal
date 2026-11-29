@@ -117,16 +117,17 @@ set(NXMPEG_LIBRARIES nxutil nxcodec nxformat nxscale nxresample nxfilter nxdevic
 
 function(nxmpeg_embed_runtime target)
     add_dependencies(${target} nxmpeg_plugins)
-    set(frameworks "$<TARGET_BUNDLE_CONTENT_DIR:${target}>/Frameworks")
-    set(plugins "$<TARGET_BUNDLE_CONTENT_DIR:${target}>/PlugIns/nxmpeg")
-    set(commands COMMAND "${CMAKE_COMMAND}" -E make_directory "${frameworks}" "${plugins}")
+    set(contents "$<TARGET_BUNDLE_CONTENT_DIR:${target}>")
+    set(embed "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/cmake/embed_runtime.cmake")
+    set(commands)
     foreach(library IN LISTS NXMPEG_LIBRARIES)
-        list(APPEND commands COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-             "$<TARGET_SONAME_FILE:${library}>" "${frameworks}/")
+        list(APPEND commands COMMAND "${CMAKE_COMMAND}" "-DCONTENTS=${contents}" -DSUBDIR=Frameworks
+             "-DSOURCE=$<TARGET_SONAME_FILE:${library}>" -P "${embed}")
     endforeach()
     get_property(plugin_targets GLOBAL PROPERTY NXMPEG_PLUGINS)
     foreach(plugin IN LISTS plugin_targets)
-        list(APPEND commands COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:${plugin}>" "${plugins}/")
+        list(APPEND commands COMMAND "${CMAKE_COMMAND}" "-DCONTENTS=${contents}" -DSUBDIR=PlugIns/nxmpeg
+             "-DSOURCE=$<TARGET_FILE:${plugin}>" -P "${embed}")
     endforeach()
     add_custom_command(TARGET ${target} POST_BUILD ${commands} VERBATIM)
     if(APPLE)

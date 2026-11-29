@@ -23,6 +23,11 @@ add_custom_command(OUTPUT "${app_icns}"
 )
 set_source_files_properties("${app_icns}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
 
+if(SWIFT_PAL_APP_STORE)
+    set(SWIFT_PAL_APP_STORE_PLIST true)
+else()
+    set(SWIFT_PAL_APP_STORE_PLIST false)
+endif()
 configure_file(Info.plist.in "${CMAKE_CURRENT_BINARY_DIR}/Info.plist" @ONLY)
 add_executable(SwiftPal MACOSX_BUNDLE ${app_sources}
     ../bridge/GameHost.cpp
@@ -42,7 +47,12 @@ set_target_properties(SwiftPal PROPERTIES
     OUTPUT_NAME "Swift Pal"
     MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_BINARY_DIR}/Info.plist"
     XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER "org.swiftpal.game"
-    XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED "NO"
+    XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED "$(SWIFT_PAL_ARCHIVE_SIGNING)"
+    XCODE_ATTRIBUTE_SWIFT_PAL_ARCHIVE_SIGNING "NO"
+    XCODE_ATTRIBUTE_CODE_SIGN_STYLE "Automatic"
+    XCODE_ATTRIBUTE_ENABLE_HARDENED_RUNTIME "YES"
+    XCODE_ATTRIBUTE_SKIP_INSTALL "NO"
+    XCODE_ATTRIBUTE_INSTALL_PATH "/Applications"
     XCODE_ATTRIBUTE_CODE_SIGN_ENTITLEMENTS "${CMAKE_CURRENT_SOURCE_DIR}/SwiftPal.entitlements"
     XCODE_ATTRIBUTE_SWIFT_VERSION "5.0"
     XCODE_ATTRIBUTE_SWIFT_OBJC_INTEROP_MODE "objcxx"
@@ -74,11 +84,31 @@ if(CMAKE_GENERATOR MATCHES "Ninja")
 endif()
 
 nxmpeg_embed_runtime(SwiftPal)
+if(CMAKE_GENERATOR STREQUAL "Xcode")
+    set_target_properties(SwiftPal PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "/\${SWIFT_PAL_APP_OUTPUT_DIR}"
+        RUNTIME_OUTPUT_DIRECTORY_RELEASE "/\${SWIFT_PAL_APP_OUTPUT_DIR}"
+        RUNTIME_OUTPUT_DIRECTORY_DEBUG "/\${SWIFT_PAL_APP_OUTPUT_DIR}"
+        RUNTIME_OUTPUT_DIRECTORY_RELWITHDEBINFO "/\${SWIFT_PAL_APP_OUTPUT_DIR}"
+        RUNTIME_OUTPUT_DIRECTORY_MINSIZEREL "/\${SWIFT_PAL_APP_OUTPUT_DIR}"
+        XCODE_ATTRIBUTE_SWIFT_PAL_APP_OUTPUT_DIR "${PROJECT_SOURCE_DIR}/build/unsigned/$(CONFIGURATION)"
+        "XCODE_ATTRIBUTE_SWIFT_PAL_APP_OUTPUT_DIR[variant=Release]" "${PROJECT_SOURCE_DIR}/build/unsigned"
+    )
+    add_custom_command(TARGET SwiftPal POST_BUILD
+        COMMAND "${PROJECT_SOURCE_DIR}/src/scripts/macos/sign_nested.sh"
+        VERBATIM
+    )
+endif()
+
+set(app_bundle "$<TARGET_BUNDLE_DIR:SwiftPal>")
+if(CMAKE_GENERATOR STREQUAL "Xcode")
+    set(app_bundle "${PROJECT_SOURCE_DIR}/build/unsigned$<$<NOT:$<CONFIG:Release>>:/$<CONFIG>>/Swift Pal.app")
+endif()
 
 set(CODE_SIGN_IDENTITY "" CACHE STRING "Signing identity for deploy. Empty auto-detects. Set - for ad hoc.")
 add_custom_target(deploy
     COMMAND "${PROJECT_SOURCE_DIR}/src/scripts/macos/deploy.sh"
-            "$<TARGET_BUNDLE_DIR:SwiftPal>" "${PROJECT_SOURCE_DIR}/build/dist"
+            "${app_bundle}" "${PROJECT_SOURCE_DIR}/build/dist"
             "${PROJECT_VERSION}" "${CODE_SIGN_IDENTITY}"
     DEPENDS SwiftPal
     USES_TERMINAL
@@ -87,7 +117,7 @@ add_custom_target(deploy
 
 add_custom_target(sign
     COMMAND "${PROJECT_SOURCE_DIR}/src/scripts/macos/deploy.sh"
-            "$<TARGET_BUNDLE_DIR:SwiftPal>" "${PROJECT_SOURCE_DIR}/build/dist"
+            "${app_bundle}" "${PROJECT_SOURCE_DIR}/build/dist"
             "${PROJECT_VERSION}" "${CODE_SIGN_IDENTITY}" --app-only
     DEPENDS SwiftPal
     USES_TERMINAL

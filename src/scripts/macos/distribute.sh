@@ -8,22 +8,29 @@ umask 077
 
 usage() {
     cat <<'EOF'
-Usage: distribute.sh [keychain-profile]
-       distribute.sh --notarize-only keychain-profile Swift-Pal-version.zip
+Usage: distribute.sh [notary-profile]
+       distribute.sh --method direct [notary-profile]
+       distribute.sh [--method appstore] [--package-only]
+       distribute.sh [--method appstore] --validate-only package.pkg
 
-Builds Swift Pal, signs it with a Developer ID Application certificate and hardened
-runtime, and writes a ZIP under build/dist/direct. The game resources are not included.
-With a notarytool keychain profile, the script also notarizes and staples the app.
-Store the profile once with:
-
-  xcrun notarytool store-credentials swift-pal-notary --apple-id <apple-id> --team-id <team-id>
-
---notarize-only notarizes, staples and re-zips an existing ZIP made by this script.
+With no arguments, the script runs both distribution methods.
+The direct method exports a signed, notarized app in a ZIP under build/dist/direct.
+It uses the swift-pal-notary Keychain profile unless another profile is supplied.
+The appstore method exports an installer package under build/dist/app-connect.
+The script validates App Store packages when all three API key settings are supplied.
+The game resources are never included.
 
 Environment:
-  SWIFT_PAL_TEAM_ID             Apple Developer team whose Developer ID certificate signs the app
-  SWIFT_PAL_ARCHS               Architectures to build (default: arm64 x86_64)
-  SWIFT_PAL_KEEP_LOGS           Set to 1 to retain private diagnostic logs
+  SWIFT_PAL_STORE_TEAM_ID       Override the Apple Developer team selected in Xcode
+  SWIFT_PAL_STORE_KEY_ID        App Store Connect team API key ID
+  SWIFT_PAL_STORE_ISSUER_ID     App Store Connect issuer ID
+  SWIFT_PAL_STORE_KEY_PATH      Path to the .p8 key outside the repository
+  SWIFT_PAL_BUILD_NUMBER        Bundle build number (default: 2)
+  SWIFT_PAL_STORE_KEEP_LOGS     Set to 1 to retain private diagnostic logs
+
+Packaging can use an account already signed in to Xcode.
+--package-only skips validation and selects appstore when --method is omitted.
+Validation requires all three API key settings and an App Store Connect app record.
 EOF
 }
 
@@ -32,51 +39,84 @@ fail() {
     exit 1
 }
 
-mode=package
+mode=auto
 package=
-profile=
+method=
+notary_profile=swift-pal-notary
+if [[ ${1:-} == --method ]]; then
+    case "${2:-}" in
+        direct|appstore) method=$2; shift 2 ;;
+        *) usage >&2; exit 2 ;;
+    esac
+fi
 case "${1:-}" in
     "") [[ $# == 0 ]] || { usage >&2; exit 2; } ;;
     --help|-h) usage; exit 0 ;;
-    --notarize-only)
-        [[ $# == 3 ]] || { usage >&2; exit 2; }
-        mode=notarize
-        profile=$2
-        [[ "$3" == *.zip && -f "$3" ]] || fail "Provide an existing ZIP made by this script."
-        package=$(cd -- "$(dirname -- "$3")" && pwd -P)/$(basename -- "$3")
+    --package-only)
+        [[ $# == 1 ]] || { usage >&2; exit 2; }
+        mode=package
+        method=${method:-appstore}
+        ;;
+    --validate-only)
+        [[ $# == 2 ]] || { usage >&2; exit 2; }
+        mode=validate
+        method=${method:-appstore}
+        [[ "$method" == appstore ]] || fail "Validation requires a Mac App Store package."
+        [[ "$2" == *.pkg && -f "$2" ]] || fail "Provide an existing installer package."
+        package=$(cd -- "$(dirname -- "$2")" && pwd -P)/$(basename -- "$2")
         ;;
     -*) usage >&2; exit 2 ;;
     *)
-        [[ $# == 1 ]] || { usage >&2; exit 2; }
-        mode=auto
-        profile=$1
+        [[ $# == 1 && "$method" != appstore ]] || { usage >&2; exit 2; }
+        notary_profile=$1
         ;;
 esac
-[[ -z "$profile" || "$profile" =~ ^[A-Za-z0-9._-]+$ ]] || fail "Invalid keychain profile name: $profile"
+method=${method:-both}
 
 root=$(cd -- "$(dirname -- "$0")/../../.." && pwd -P)
-name="Swift Pal.app"
+if [[ "$method" == both ]]; then
+    status=0
+    printf 'Direct distribution\n'
+    "$root/src/scripts/macos/distribute.sh" --method direct "$notary_profile" || status=1
+    printf '\nMac App Store distribution\n'
+    "$root/src/scripts/macos/distribute.sh" --method appstore || status=1
+    exit "$status"
+fi
 
-identity=
-if [[ "$mode" != notarize ]]; then
-    team=${SWIFT_PAL_TEAM_ID:-}
-    [[ -z "$team" || "$team" =~ ^[A-Z0-9]{10}$ ]] || fail "SWIFT_PAL_TEAM_ID must be a 10-character team ID."
-    identities=$(/usr/bin/security find-identity -v -p codesigning 2>/dev/null) || identities=
-    identity=$(/usr/bin/awk -v team="$team" '
-        /"Developer ID Application: / && (team == "" || index($0, "(" team ")\"") > 0) { print $2; exit }
-    ' <<< "$identities")
-    [[ -n "$identity" ]] ||
-        fail "No Developer ID Application certificate found${team:+ for team $team}. Create one in Xcode > Settings > Accounts > Manage Certificates."
+key_id=${SWIFT_PAL_STORE_KEY_ID:-}
+issuer=${SWIFT_PAL_STORE_ISSUER_ID:-}
+key=${SWIFT_PAL_STORE_KEY_PATH:-}
+if [[ "$mode" == validate || ( -n "$key_id" && -n "$issuer" && -n "$key" ) ]]; then
+    [[ "$key_id" =~ ^[A-Z0-9]+$ && "$issuer" =~ ^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$ && -r "$key" ]] ||
+        fail "Set the App Store Connect key ID, issuer ID, and readable private key path."
+    key=$(/usr/bin/realpath "$key")
+    [[ "$key" != "$root/"* ]] || fail "Keep the App Store Connect key outside the repository."
+else
+    key=
+fi
+
+team=${SWIFT_PAL_STORE_TEAM_ID:-}
+if [[ "$mode" != validate ]]; then
+    if [[ -z "$team" ]]; then
+        team=$(/usr/bin/defaults read com.apple.dt.Xcode IDEProvisioningTeamManagerLastSelectedTeamID 2>/dev/null) || team=
+        if [[ ! "$team" =~ ^[A-Z0-9]{10}$ ]]; then
+            team=$(/usr/bin/security find-identity -v -p codesigning 2>/dev/null |
+                /usr/bin/sed -nE '/"Apple Distribution:/s/.* \(([A-Z0-9]{10})\)".*/\1/p' |
+                /usr/bin/sort -u) || team=
+        fi
+    fi
+    [[ "$team" =~ ^[A-Z0-9]{10}$ ]] ||
+        fail "Select your Apple Developer team in Xcode or set SWIFT_PAL_STORE_TEAM_ID to its team ID."
 fi
 
 work=$(/usr/bin/mktemp -d /tmp/swift-pal-distribute.XXXXXXXX)
 cleanup() {
-    if [[ "${SWIFT_PAL_KEEP_LOGS:-}" == 1 ]]; then
+    if [[ "${SWIFT_PAL_STORE_KEEP_LOGS:-}" == 1 ]]; then
         printf 'Private diagnostic logs: %s\n' "$work/logs" >&2
     else
         /bin/rm -rf "$work/logs"
     fi
-    /bin/rm -rf "$work/stage" "$work/unpack" "$work/notary.json"
+    /bin/rm -rf "$work/archive.xcarchive" "$work/Products" "$work/export" "$work/private_keys" "$work/ExportOptions.plist"
     /bin/rmdir "$work" 2>/dev/null || true
 }
 trap cleanup EXIT
@@ -88,92 +128,108 @@ run() {
     shift
     printf '%s\n' "$phase"
     if ! "$@" > "$work/logs/$phase.log" 2>&1; then
-        fail "$phase failed. Set SWIFT_PAL_KEEP_LOGS=1 to keep the diagnostic output locally."
+        fail "$phase failed. Set SWIFT_PAL_STORE_KEEP_LOGS=1 to keep the diagnostic output locally."
     fi
 }
 
-zip_app() {
-    /bin/rm -f "$2"
-    run "$3" /usr/bin/ditto -c -k --keepParent "$1" "$2"
+validate() {
+    mkdir "$work/private_keys"
+    ln -s "$key" "$work/private_keys/AuthKey_$key_id.p8"
+    run Validate /usr/bin/env API_PRIVATE_KEYS_DIR="$work/private_keys" /usr/bin/xcrun altool \
+        --validate-app -f "$1" -t macos --apiKey "$key_id" --apiIssuer "$issuer"
+    printf 'App Store validation passed.\n'
 }
 
-notarize() {
-    local app=$1 archive=$2
-    printf 'Notarize\n'
-    if ! /usr/bin/xcrun notarytool submit "$archive" --keychain-profile "$profile" \
-        --wait --output-format json > "$work/notary.json" 2> "$work/logs/Notarize.log"; then
-        fail "Notarize failed. Set SWIFT_PAL_KEEP_LOGS=1 to keep the diagnostic output locally."
-    fi
-    local status submission
-    status=$(/usr/bin/plutil -extract status raw "$work/notary.json" 2>/dev/null) || status=
-    if [[ "$status" != Accepted ]]; then
-        submission=$(/usr/bin/plutil -extract id raw "$work/notary.json" 2>/dev/null) || submission=
-        if [[ -n "$submission" ]]; then
-            /usr/bin/xcrun notarytool log "$submission" --keychain-profile "$profile" \
-                "$work/logs/NotaryLog.json" > /dev/null 2>&1 || true
-        fi
-        fail "Notarization returned ${status:-no status}. Set SWIFT_PAL_KEEP_LOGS=1 to keep the notary log locally."
-    fi
-    run Staple /usr/bin/xcrun stapler staple "$app"
-    run ValidateStaple /usr/bin/xcrun stapler validate "$app"
-    run Assess /usr/sbin/spctl --assess --type execute "$app"
-    zip_app "$app" "$archive" Rezip
-    printf 'Notarization passed.\n'
-}
-
-if [[ "$mode" == notarize ]]; then
-    mkdir "$work/unpack"
-    run Unzip /usr/bin/ditto -x -k "$package" "$work/unpack"
-    [[ -d "$work/unpack/$name" ]] || fail "The ZIP does not contain $name."
-    run VerifyApp /usr/bin/codesign --verify --deep --strict "$work/unpack/$name"
-    notarize "$work/unpack/$name" "$package"
-    printf 'Direct distribution archive: %s\n' "$package"
+if [[ "$mode" == validate ]]; then
+    validate "$package"
     exit 0
 fi
 
-archs=${SWIFT_PAL_ARCHS:-arm64 x86_64}
-[[ "$archs" =~ ^[a-z0-9_]+( [a-z0-9_]+)*$ ]] || fail "SWIFT_PAL_ARCHS must list architectures separated by spaces."
+preset=macos
 artifacts="$root/build/artifacts"
-run Configure cmake -S "$root" --preset macos -DCMAKE_XCODE_GENERATE_SCHEME=ON
-run Build /usr/bin/xcodebuild -project "$artifacts/SwiftPal.xcodeproj" -scheme SwiftPal -configuration Release \
-    -destination 'generic/platform=macOS' -derivedDataPath "$artifacts/DerivedData" \
-    ARCHS="$archs" ONLY_ACTIVE_ARCH=NO build
+app_store=false
+export_method=developer-id
+if [[ "$method" == appstore ]]; then
+    preset=macos-app-store
+    artifacts="$artifacts/app-store"
+    app_store=true
+    export_method=app-store-connect
+fi
+project="$artifacts/SwiftPal.xcodeproj"
+archive="$work/archive.xcarchive"
+auth=(-allowProvisioningUpdates)
+if [[ -n "$key" ]]; then
+    auth+=(-authenticationKeyPath "$key" -authenticationKeyID "$key_id" -authenticationKeyIssuerID "$issuer")
+fi
 
-built="$root/build/unsigned/$name"
-info="$built/Contents/Info.plist"
-[[ -f "$info" ]] || fail "The build did not produce $name."
-[[ ! -e "$built/Contents/Resources/share" ]] || fail "The app bundle must not contain game resources."
+run Configure cmake -S "$root" --preset "$preset" -DCMAKE_XCODE_GENERATE_SCHEME=ON \
+    -DSWIFT_PAL_APP_STORE="$app_store" \
+    -DSWIFT_PAL_BUILD_NUMBER="${SWIFT_PAL_BUILD_NUMBER:-2}"
+run Archive /usr/bin/xcodebuild -project "$project" -scheme SwiftPal -configuration Release \
+    -destination 'generic/platform=macOS' -derivedDataPath "$artifacts/DerivedDataSigning" \
+    -archivePath "$archive" "${auth[@]}" SWIFT_PAL_APP_OUTPUT_DIR="$work/Products" \
+    SWIFT_PAL_ARCHIVE_SIGNING=YES DEVELOPMENT_TEAM="$team" archive
 
-mkdir "$work/stage"
-app="$work/stage/$name"
-run Stage /usr/bin/ditto "$built" "$app"
-/usr/bin/find "$app" -name .DS_Store -delete
-/usr/bin/xattr -cr "$app"
+app="$archive/Products/Applications/Swift Pal.app"
+info="$app/Contents/Info.plist"
+[[ -f "$info" && "$(/usr/bin/plutil -extract SwiftPalAppStoreBuild raw "$info")" == "$app_store" ]] ||
+    fail "The archive did not contain the application for the selected distribution method."
+[[ ! -e "$app/Contents/Resources/share" ]] || fail "The archive must not contain game resources."
+run VerifyArchive /usr/bin/codesign --verify --deep --strict "$app"
 
-sign() {
-    /usr/bin/codesign --force --sign "$identity" --options runtime --timestamp "$@"
-}
-sign_all() {
-    /usr/bin/find "$app/Contents" \( -name '*.dylib' -o -name '*.so' \) -type f -print0 |
-        while IFS= read -r -d '' nested; do
-            sign "$nested" || exit 1
-        done || return 1
-    sign --entitlements "$root/src/ui/SwiftPal.entitlements" "$app"
-}
-run Sign sign_all
-run VerifyApp /usr/bin/codesign --verify --deep --strict "$app"
-signature=$(/usr/bin/codesign --display --verbose=2 "$app" 2>&1) ||
-    fail "Could not inspect the code signature."
-[[ "$signature" == *'Authority=Developer ID Application:'* ]] ||
-    fail "The application does not have a Developer ID Application signature."
+/usr/bin/plutil -create xml1 "$work/ExportOptions.plist"
+/usr/bin/plutil -insert method -string "$export_method" "$work/ExportOptions.plist"
+/usr/bin/plutil -insert destination -string export "$work/ExportOptions.plist"
+/usr/bin/plutil -insert teamID -string "$team" "$work/ExportOptions.plist"
+/usr/bin/plutil -insert signingStyle -string automatic "$work/ExportOptions.plist"
+run Export /usr/bin/xcodebuild -exportArchive -archivePath "$archive" -exportPath "$work/export" \
+    -exportOptionsPlist "$work/ExportOptions.plist" "${auth[@]}"
 
 version=$(/usr/bin/plutil -extract CFBundleShortVersionString raw "$info")
 build=$(/usr/bin/plutil -extract CFBundleVersion raw "$info")
-dist="$root/build/dist/direct"
-mkdir -p "$dist"
-archive="$dist/Swift-Pal-$version-$build.zip"
-zip_app "$app" "$archive" Zip
-if [[ "$mode" == auto ]]; then
-    notarize "$app" "$archive"
+if [[ "$method" == direct ]]; then
+    exported_app="$work/export/Swift Pal.app"
+    [[ -d "$exported_app" ]] || fail "Xcode did not export the Developer ID application."
+    run VerifyApp /usr/bin/codesign --verify --deep --strict "$exported_app"
+    signature=$(/usr/bin/codesign --display --verbose=2 "$exported_app" 2>&1) ||
+        fail "Could not inspect the exported code signature."
+    [[ "$signature" == *'Authority=Developer ID Application:'* ]] ||
+        fail "The exported application does not have a Developer ID Application signature."
+
+    submission="$work/export/notarization.zip"
+    response="$work/logs/Notarize.plist"
+    run ZipForNotarization /usr/bin/ditto -c -k --keepParent "$exported_app" "$submission"
+    printf 'Notarize\n'
+    if ! /usr/bin/xcrun notarytool submit "$submission" --keychain-profile "$notary_profile" \
+        --wait --output-format plist > "$response" 2> "$work/logs/Notarize.log"; then
+        fail "Notarization submission failed. Set SWIFT_PAL_STORE_KEEP_LOGS=1 to keep the diagnostic output locally."
+    fi
+    notary_status=$(/usr/bin/plutil -extract status raw "$response" 2>/dev/null) ||
+        fail "Could not read the notarization status. Set SWIFT_PAL_STORE_KEEP_LOGS=1 to keep the response locally."
+    [[ "$notary_status" == Accepted ]] ||
+        fail "Apple did not accept the notarization submission. Set SWIFT_PAL_STORE_KEEP_LOGS=1 to keep the response locally."
+    run Staple /usr/bin/xcrun stapler staple "$exported_app"
+    run VerifyTicket /usr/bin/xcrun stapler validate "$exported_app"
+
+    archive_name="Swift-Pal-$version-$build.zip"
+    run Zip /usr/bin/ditto -c -k --keepParent "$exported_app" "$work/export/$archive_name"
+    dist="$root/build/dist/direct"
+    mkdir -p "$dist"
+    mv -f -- "$work/export/$archive_name" "$dist/$archive_name"
+    printf 'Direct distribution archive: %s\n' "$dist/$archive_name"
+    exit 0
 fi
-printf 'Direct distribution archive: %s\n' "$archive"
+
+shopt -s nullglob
+packages=("$work/export/"*.pkg)
+[[ "${#packages[@]}" == 1 ]] || fail "Xcode did not export exactly one installer package."
+run VerifyPackage /usr/sbin/pkgutil --check-signature "${packages[0]}"
+
+dist="$root/build/dist/app-connect"
+mkdir -p "$dist"
+package="$dist/Swift-Pal-$version-$build.pkg"
+mv -f -- "${packages[0]}" "$package"
+printf 'Store package: %s\n' "$package"
+if [[ "$mode" == auto && -n "$key" ]]; then
+    validate "$package"
+fi

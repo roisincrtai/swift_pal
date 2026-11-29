@@ -11,6 +11,13 @@
     },
     {"name": "default", "inherits": "macos"},
     {
+      "name": "macos-app-store",
+      "displayName": "macOS App Store (Xcode)",
+      "inherits": "macos",
+      "binaryDir": "${sourceDir}/build/artifacts/app-store",
+      "cacheVariables": {"SWIFT_PAL_APP_STORE": "ON"}
+    },
+    {
       "name": "macos-ninja",
       "displayName": "macOS (Ninja)",
       "generator": "Ninja",
