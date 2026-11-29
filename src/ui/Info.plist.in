@@ -10,9 +10,11 @@
   <key>CFBundleName</key><string>Swift Pal</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>@PROJECT_VERSION@</string>
-  <key>CFBundleVersion</key><string>@PROJECT_VERSION@</string>
+  <key>CFBundleVersion</key><string>@SWIFT_PAL_BUILD_NUMBER@</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.role-playing-games</string>
   <key>LSMinimumSystemVersion</key><string>@CMAKE_OSX_DEPLOYMENT_TARGET@</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSPrincipalClass</key><string>NSApplication</string>
+  <key>SwiftPalAppStoreBuild</key><@SWIFT_PAL_APP_STORE_PLIST@/>
 </dict>
 </plist>
