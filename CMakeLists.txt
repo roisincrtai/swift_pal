@@ -1,0 +1,36 @@
+cmake_minimum_required(VERSION 3.25)
+
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
+    message(FATAL_ERROR "Use cmake --preset macos or configure under build/.")
+endif()
+
+set(CMAKE_OSX_DEPLOYMENT_TARGET "14.0" CACHE STRING "Minimum macOS deployment target")
+project(SwiftPal VERSION 0.1.0 LANGUAGES CXX)
+
+option(SWIFT_PAL_BUILD_APP "Build the native macOS app" ${APPLE})
+if(SWIFT_PAL_BUILD_APP)
+    if(NOT APPLE)
+        message(FATAL_ERROR "The app requires macOS. Use cmake --preset core for the C++ libraries and tests.")
+    endif()
+    enable_language(Swift)
+endif()
+
+set(SWIFT_PAL_GAME_DIR "${PROJECT_SOURCE_DIR}/share/game/pal98" CACHE PATH "Game resource directory")
+
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/build/lib")
+foreach(config Debug Release RelWithDebInfo MinSizeRel)
+    string(TOUPPER "${config}" config_upper)
+    set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY_${config_upper} "${CMAKE_SOURCE_DIR}/build/lib/${config}")
+endforeach()
+
+include(CTest)
+set(NXMPEG_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/build/nxmpeg" CACHE PATH "Where nxmpeg libraries are written")
+set(NXMPEG_PLUGIN_DIRECTORY "${CMAKE_SOURCE_DIR}/build/nxmpeg/plugins" CACHE PATH "Where nxmpeg plugins are written")
+set(NXPLAYER_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/build/unsigned")
+add_subdirectory(src/nxmpeg)
+add_subdirectory(src/resource)
+add_subdirectory(src/renderer)
+add_subdirectory(src/engine)
+if(SWIFT_PAL_BUILD_APP)
+    add_subdirectory(src/ui)
+endif()

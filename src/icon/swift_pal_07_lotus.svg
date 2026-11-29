@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<clipPath id="frame"><rect x="100" y="100" width="824" height="824" rx="184"/></clipPath>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#24194a"/><stop offset="0.6" stop-color="#7b3f78"/><stop offset="1" stop-color="#e08a8a"/></linearGradient><linearGradient id="petalA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3f6"/><stop offset="1" stop-color="#f07aa0"/></linearGradient><linearGradient id="petalB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd7e4"/><stop offset="1" stop-color="#d75585"/></linearGradient><linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3f5c"/><stop offset="1" stop-color="#0d2236"/></linearGradient>
+</defs>
+<g clip-path="url(#frame)">
+<rect x="100" y="100" width="824" height="824" fill="url(#bg)"/>
+<rect x="100" y="690" width="824" height="240" fill="url(#water)"/>
+<ellipse cx="300" cy="760" rx="150" ry="36" fill="#2f7b55"/><ellipse cx="760" cy="800" rx="120" ry="30" fill="#2f7b55"/>
+<path d="M330,760 L300,725" stroke="#1b3f5c" stroke-width="8"/>
+<ellipse cx="512" cy="700" rx="230" ry="18" fill="#ffffff" opacity="0.15"/>
+<path d="M0,0 C-70,-80 -60,-210 0,-270 C60,-210 70,-80 0,0 Z" fill="url(#petalB)" stroke="#a8345c" stroke-width="3" transform="translate(512,650) rotate(-70) scale(1.0)"/>
+<path d="M0,0 C-70,-80 -60,-210 0,-270 C60,-210 70,-80 0,0 Z" fill="url(#petalB)" stroke="#a8345c" stroke-width="3" transform="translate(512,650) rotate(70) scale(1.0)"/>
+<path d="M0,0 C-70,-80 -60,-210 0,-270 C60,-210 70,-80 0,0 Z" fill="url(#petalB)" stroke="#a8345c" stroke-width="3" transform="translate(512,650) rotate(-40) scale(1.1)"/>
+<path d="M0,0 C-70,-80 -60,-210 0,-270 C60,-210 70,-80 0,0 Z" fill="url(#petalB)" stroke="#a8345c" stroke-width="3" transform="translate(512,650) rotate(40) scale(1.1)"/>
+<path d="M0,0 C-70,-80 -60,-210 0,-270 C60,-210 70,-80 0,0 Z" fill="url(#petalA)" stroke="#a8345c" stroke-width="3" transform="translate(512,650) rotate(-20) scale(1.15)"/>
+<path d="M0,0 C-70,-80 -60,-210 0,-270 C60,-210 70,-80 0,0 Z" fill="url(#petalA)" stroke="#a8345c" stroke-width="3" transform="translate(512,650) rotate(20) scale(1.15)"/>
+<path d="M0,0 C-70,-80 -60,-210 0,-270 C60,-210 70,-80 0,0 Z" fill="url(#petalA)" stroke="#a8345c" stroke-width="3" transform="translate(512,650) rotate(0) scale(1.2)"/><circle cx="512" cy="580" r="34" fill="#f6c94a"/>
+</g>
+</svg>

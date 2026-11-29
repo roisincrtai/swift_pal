@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<clipPath id="frame"><rect x="100" y="100" width="824" height="824" rx="184"/></clipPath>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b51f2e"/><stop offset="1" stop-color="#6e0e1b"/></linearGradient>
+</defs>
+<g clip-path="url(#frame)">
+<rect x="100" y="100" width="824" height="824" fill="url(#bg)"/>
+<g transform="translate(380,360) scale(1.0)">
+<path d="M-200,60 C-250,60 -260,0 -220,-20 C-230,-80 -150,-110 -110,-70 C-90,-140 20,-150 50,-80 C90,-120 170,-100 170,-30 C230,-30 240,60 180,60 Z" fill="#f0c25a"/>
+<path d="M-110,-70 C-80,-60 -70,-20 -100,-10 C-125,-2 -140,-25 -125,-40" fill="none" stroke="#9d1a28" stroke-width="16" stroke-linecap="round"/>
+<path d="M50,-80 C80,-60 80,-10 50,0 C25,8 10,-20 30,-35" fill="none" stroke="#9d1a28" stroke-width="16" stroke-linecap="round"/>
+<path d="M-200,60 C-150,40 -60,40 0,60 C60,40 140,40 180,60" fill="none" stroke="#9d1a28" stroke-width="12"/>
+</g><g transform="translate(640,620) scale(1.15)">
+<path d="M-200,60 C-250,60 -260,0 -220,-20 C-230,-80 -150,-110 -110,-70 C-90,-140 20,-150 50,-80 C90,-120 170,-100 170,-30 C230,-30 240,60 180,60 Z" fill="#f0c25a"/>
+<path d="M-110,-70 C-80,-60 -70,-20 -100,-10 C-125,-2 -140,-25 -125,-40" fill="none" stroke="#9d1a28" stroke-width="16" stroke-linecap="round"/>
+<path d="M50,-80 C80,-60 80,-10 50,0 C25,8 10,-20 30,-35" fill="none" stroke="#9d1a28" stroke-width="16" stroke-linecap="round"/>
+<path d="M-200,60 C-150,40 -60,40 0,60 C60,40 140,40 180,60" fill="none" stroke="#9d1a28" stroke-width="12"/>
+</g><g transform="translate(300,790) scale(0.7)">
+<path d="M-200,60 C-250,60 -260,0 -220,-20 C-230,-80 -150,-110 -110,-70 C-90,-140 20,-150 50,-80 C90,-120 170,-100 170,-30 C230,-30 240,60 180,60 Z" fill="#f0c25a"/>
+<path d="M-110,-70 C-80,-60 -70,-20 -100,-10 C-125,-2 -140,-25 -125,-40" fill="none" stroke="#9d1a28" stroke-width="16" stroke-linecap="round"/>
+<path d="M50,-80 C80,-60 80,-10 50,0 C25,8 10,-20 30,-35" fill="none" stroke="#9d1a28" stroke-width="16" stroke-linecap="round"/>
+<path d="M-200,60 C-150,40 -60,40 0,60 C60,40 140,40 180,60" fill="none" stroke="#9d1a28" stroke-width="12"/>
+</g><path d="M0,-95 C18,-95 26,-75 26,-50 C90,-60 200,-20 300,70 C200,20 100,5 28,15 C30,50 36,90 48,150 C25,120 10,100 0,95 C-10,100 -25,120 -48,150 C-36,90 -30,50 -28,15 C-100,5 -200,20 -300,70 C-200,-20 -90,-60 -26,-50 C-26,-75 -18,-95 0,-95 Z" fill="#f0c25a" transform="translate(700,320) rotate(-30) scale(0.45)"/>
+</g>
+</svg>
