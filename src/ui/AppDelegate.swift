@@ -51,12 +51,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let view = GameView(host: host)
         self.view = view
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 800, height: 600),
+            contentRect: NSRect(x: 0, y: 0, width: 640, height: 400),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,
             defer: false)
         window.title = "Swift Pal"
-        window.contentAspectRatio = NSSize(width: 800, height: 600)
+        window.contentAspectRatio = NSSize(width: 320, height: 200)
         window.contentMinSize = NSSize(width: 320, height: 200)
         window.contentView = view
         window.center()
