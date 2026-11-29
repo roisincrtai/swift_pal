@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<clipPath id="frame"><rect x="100" y="100" width="824" height="824" rx="184"/></clipPath>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8664a"/><stop offset="1" stop-color="#9a4532"/></linearGradient><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe3e8"/><stop offset="1" stop-color="#f7efe0"/></linearGradient><clipPath id="gate"><circle cx="512" cy="500" r="270"/></clipPath>
+</defs>
+<g clip-path="url(#frame)">
+<rect x="100" y="100" width="824" height="824" fill="url(#bg)"/>
+<rect x="100" y="770" width="824" height="160" fill="#7c3526"/>
+<circle cx="512" cy="500" r="300" fill="#e7dccb"/>
+<g clip-path="url(#gate)">
+<rect x="200" y="200" width="624" height="600" fill="url(#sky)"/>
+<circle cx="610" cy="380" r="60" fill="#ffffff"/>
+<path d="M200,600 C280,480 340,400 400,370 C450,430 480,500 520,520 C580,460 630,450 690,520 C740,570 780,580 824,590 L824,800 L200,800 Z" fill="#8fb0b4"/>
+<path d="M200,700 C300,600 360,560 420,540 C480,600 520,640 580,650 C650,620 720,630 824,680 L824,800 L200,800 Z" fill="#4f7478"/>
+<path d="M440,800 L490,700 L534,700 L584,800 Z" fill="#d7c7ad"/>
+</g>
+<circle cx="512" cy="500" r="270" fill="none" stroke="#5e5650" stroke-width="12"/>
+<path d="M150,180 C200,260 210,420 190,600" stroke="#2d4a2b" stroke-width="18" fill="none"/>
+<path d="M190,300 C240,280 280,290 300,310 C260,320 220,320 190,300 Z M196,420 C250,410 290,425 300,445 C260,450 220,445 196,420 Z" fill="#3c6b39"/>
+
+</g>
+</svg>

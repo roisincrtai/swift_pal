@@ -1,0 +1,5 @@
+module SwiftPalBridge {
+    header "GameHost.hpp"
+    requires cplusplus
+    export *
+}

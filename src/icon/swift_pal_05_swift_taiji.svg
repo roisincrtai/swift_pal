@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<clipPath id="frame"><rect x="100" y="100" width="824" height="824" rx="184"/></clipPath>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d1424"/><stop offset="1" stop-color="#5a0a17"/></linearGradient>
+</defs>
+<g clip-path="url(#frame)">
+<rect x="100" y="100" width="824" height="824" fill="url(#bg)"/>
+<circle cx="512" cy="512" r="300" fill="#e2b04a"/>
+<circle cx="512" cy="512" r="280" fill="#f4ead3"/>
+<path d="M512,232 A280,280 0 0 1 512,792 A140,140 0 0 1 512,512 A140,140 0 0 0 512,232 Z" fill="#141414"/>
+<path d="M0,-95 C18,-95 26,-75 26,-50 C90,-60 200,-20 300,70 C200,20 100,5 28,15 C30,50 36,90 48,150 C25,120 10,100 0,95 C-10,100 -25,120 -48,150 C-36,90 -30,50 -28,15 C-100,5 -200,20 -300,70 C-200,-20 -90,-60 -26,-50 C-26,-75 -18,-95 0,-95 Z" fill="#141414" transform="translate(512,372) rotate(0) scale(0.3)"/><path d="M0,-95 C18,-95 26,-75 26,-50 C90,-60 200,-20 300,70 C200,20 100,5 28,15 C30,50 36,90 48,150 C25,120 10,100 0,95 C-10,100 -25,120 -48,150 C-36,90 -30,50 -28,15 C-100,5 -200,20 -300,70 C-200,-20 -90,-60 -26,-50 C-26,-75 -18,-95 0,-95 Z" fill="#f4ead3" transform="translate(512,652) rotate(180) scale(0.3)"/>
+</g>
+</svg>

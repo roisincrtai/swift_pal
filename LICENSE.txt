@@ -1,0 +1,47 @@
+Swift Pal Source-Available License
+Copyright (c) 2026 The Swift Pal authors. All rights not granted below are reserved.
+
+This license covers the source code, build files, scripts and artwork in this repository
+("the Software"). It does not cover any game data, which is not part of the Software.
+
+1. Permitted use
+
+   You may, free of charge, read, build, run and modify the Software, and share copies of it,
+   modified or not, for personal, educational, research or other non-commercial purposes,
+   provided that:
+
+   a. every copy or substantial portion you share includes this license text unchanged;
+   b. a modified version states clearly that it has been changed and by whom; and
+   c. you do not charge for the Software or for access to it, and do not bundle it with a
+      product or service that you sell.
+
+2. Commercial use
+
+   Any use for direct or indirect commercial advantage, including selling the Software or
+   builds of it, offering it as part of a paid product or service, or distributing it through
+   a paid store listing, requires prior written permission from the copyright holders.
+
+3. Game data
+
+   The Software does not include, and this license grants no rights to, any game, its data,
+   music, video, artwork or text. You must supply your own lawfully obtained copy of any game
+   you use the Software with. Names and trademarks of games and their publishers belong to
+   their respective owners; their mention here does not imply endorsement.
+
+4. Contributions
+
+   Unless agreed otherwise in writing, anything you submit for inclusion in the Software is
+   licensed to the copyright holders and to everyone else under the terms of this license.
+
+5. No warranty
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+   INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+   PURPOSE AND NON-INFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE
+   FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+   OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.
+
+6. Termination
+
+   Your rights under this license end automatically if you break any of its terms. They are
+   restored if you correct the breach within 30 days of becoming aware of it.

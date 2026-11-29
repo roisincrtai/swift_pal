@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<clipPath id="frame"><rect x="100" y="100" width="824" height="824" rx="184"/></clipPath>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e1631"/><stop offset="1" stop-color="#1f2a52"/></linearGradient><radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ff9a4a"/><stop offset="0.5" stop-color="#ff6a3a55"/><stop offset="1" stop-color="#ff6a3a00"/></radialGradient><radialGradient id="lamp" cx="0.45" cy="0.45" r="0.6"><stop offset="0" stop-color="#ff7750"/><stop offset="0.7" stop-color="#d81f26"/><stop offset="1" stop-color="#8f0f17"/></radialGradient>
+</defs>
+<g clip-path="url(#frame)">
+<rect x="100" y="100" width="824" height="824" fill="url(#bg)"/>
+<circle cx="512" cy="500" r="400" fill="url(#glow)"/>
+<path d="M512,100 L512,260" stroke="#c99a3a" stroke-width="10"/>
+<rect x="430" y="250" width="164" height="40" rx="12" fill="#e2b04a"/>
+<ellipse cx="512" cy="500" rx="240" ry="220" fill="url(#lamp)"/>
+<g fill="none" stroke="#7d0d14" stroke-width="6" opacity="0.7">
+<ellipse cx="512" cy="500" rx="170" ry="220"/><ellipse cx="512" cy="500" rx="90" ry="220"/><path d="M512,280 L512,720"/>
+</g>
+<ellipse cx="440" cy="420" rx="60" ry="90" fill="#ffffff" opacity="0.12"/>
+<rect x="430" y="710" width="164" height="40" rx="12" fill="#e2b04a"/>
+<circle cx="512" cy="780" r="22" fill="#e2b04a"/>
+<path d="M496,800 L486,920 M512,800 L512,924 M528,800 L538,920" stroke="#e2b04a" stroke-width="10"/>
+
+</g>
+</svg>

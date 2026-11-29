@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<clipPath id="frame"><rect x="100" y="100" width="824" height="824" rx="184"/></clipPath>
+<radialGradient id="bg" cx="0.5" cy="0.6" r="0.7"><stop offset="0" stop-color="#4a1010"/><stop offset="1" stop-color="#140505"/></radialGradient><linearGradient id="f1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd36a"/><stop offset="1" stop-color="#e2361f"/></linearGradient><linearGradient id="f2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#ff8a2a"/></linearGradient>
+</defs>
+<g clip-path="url(#frame)">
+<rect x="100" y="100" width="824" height="824" fill="url(#bg)"/>
+<path d="M512,880 C280,760 270,520 420,360 C420,460 460,500 490,520 C470,400 520,260 640,170 C600,300 680,380 700,470 C730,420 740,380 730,330 C820,460 800,760 512,880 Z" fill="url(#f1)"/>
+<path d="M512,840 C360,760 360,600 450,500 C460,580 500,610 520,620 C510,540 550,460 610,410 C600,500 660,560 650,640 C680,620 700,580 700,560 C740,680 680,800 512,840 Z" fill="url(#f2)"/>
+<ellipse cx="540" cy="720" rx="70" ry="90" fill="#fffbe6"/>
+<path d="M540,640 C500,680 500,760 540,800 C580,760 580,680 540,640 Z" fill="#ffd36a"/>
+
+</g>
+</svg>

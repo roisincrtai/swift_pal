@@ -1,0 +1,15 @@
+add_library(swift_pal_resource STATIC mkf.cpp yj2.cpp bitmap.cpp gamedata.cpp)
+target_include_directories(swift_pal_resource PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+target_compile_features(swift_pal_resource PUBLIC cxx_std_20)
+
+if(BUILD_TESTING)
+    add_executable(mkf_tests tests/mkf_tests.cpp)
+    target_link_libraries(mkf_tests PRIVATE swift_pal_resource)
+    target_compile_definitions(mkf_tests PRIVATE SWIFT_PAL_GAME_DIR="${SWIFT_PAL_GAME_DIR}")
+    add_test(NAME resource.mkf COMMAND mkf_tests)
+
+    add_executable(gamedata_tests tests/gamedata_tests.cpp)
+    target_link_libraries(gamedata_tests PRIVATE swift_pal_resource)
+    target_compile_definitions(gamedata_tests PRIVATE SWIFT_PAL_GAME_DIR="${SWIFT_PAL_GAME_DIR}")
+    add_test(NAME resource.gamedata COMMAND gamedata_tests)
+endif()
