@@ -1,0 +1,5 @@
+xcrun notarytool store-credentials swift-pal-notary \
+  --apple-id "you@example.com" \
+  --team-id "$(defaults read com.apple.dt.Xcode IDEProvisioningTeamManagerLastSelectedTeamID)"
+
+sh src/scripts/macos/distribute.sh swift-pal-notary
