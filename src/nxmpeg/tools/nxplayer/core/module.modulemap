@@ -1,5 +1,0 @@
-module NXPlayerCore {
-    header "NXPlayerHost.hpp"
-    requires cplusplus
-    export *
-}

@@ -1,0 +1,3 @@
+[submodule "src/nxmpeg"]
+	path = src/nxmpeg
+	url = git@github.com:roisincrtai/nxmpeg.git
